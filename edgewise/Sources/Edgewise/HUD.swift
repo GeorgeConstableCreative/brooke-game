@@ -7,7 +7,7 @@ final class HUDModel: ObservableObject {
     @Published var config = Config()
     @Published var touch: Point?
     @Published var trail: [Point] = []
-    @Published var activeEdge: Edge?
+    @Published var activeEdge: PadEdge?
     @Published var hovered: Int?
     @Published var volume: Double?
     @Published var brightness: Double?
@@ -25,7 +25,7 @@ final class HUDModel: ObservableObject {
 
 /// Every edge has its own icon and position, so color is never the only cue.
 /// Blue, amber, violet and green stay apart in the common types of color blindness.
-extension Edge {
+extension PadEdge {
     var tint: Color {
         switch self {
         case .right: return Color(red: 0.34, green: 0.71, blue: 0.95)
@@ -44,7 +44,7 @@ struct HUDView: View {
     private let side: CGFloat = 46
     private let row: CGFloat = 50
 
-    private var volumeEdge: Edge { model.config.swapSides ? .left : .right }
+    private var volumeEdge: PadEdge { model.config.swapSides ? .left : .right }
 
     var body: some View {
         ZStack {
@@ -66,9 +66,9 @@ struct HUDView: View {
         .environment(\.colorScheme, .dark)
     }
 
-    private func glow(_ edge: Edge) -> Double { model.activeEdge == edge ? 1 : 0.45 }
+    private func glow(_ edge: PadEdge) -> Double { model.activeEdge == edge ? 1 : 0.45 }
 
-    private func slider(_ edge: Edge) -> some View {
+    private func slider(_ edge: PadEdge) -> some View {
         let isVolume = edge == volumeEdge
         let value = isVolume ? model.volume : model.brightness
         let silent = isVolume && model.muted
@@ -100,24 +100,24 @@ struct HUDView: View {
                     .foregroundStyle(on ? Color.black : .white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(on ? Edge.top.tint : Edge.top.tint.opacity(0.2)))
+                        .fill(on ? PadEdge.top.tint : PadEdge.top.tint.opacity(0.2)))
             }
         }
         .padding(10)
         .frame(height: row + 6)
-        .shadow(color: Edge.top.tint.opacity(glow(.top) * 0.6), radius: 6)
+        .shadow(color: PadEdge.top.tint.opacity(glow(.top) * 0.6), radius: 6)
     }
 
     private var skipBar: some View {
         HStack(spacing: 12) {
             Image(systemName: "gobackward")
-            Capsule().fill(Edge.bottom.tint).frame(height: model.activeEdge == .bottom ? 10 : 5)
+            Capsule().fill(PadEdge.bottom.tint).frame(height: model.activeEdge == .bottom ? 10 : 5)
             Image(systemName: "goforward")
         }
         .font(.system(size: 14, weight: .semibold))
         .padding(.horizontal, side + 14)
         .frame(height: row)
-        .shadow(color: Edge.bottom.tint.opacity(glow(.bottom)), radius: 8)
+        .shadow(color: PadEdge.bottom.tint.opacity(glow(.bottom)), radius: 8)
     }
 
     private var caption: (text: String, symbol: String?) {

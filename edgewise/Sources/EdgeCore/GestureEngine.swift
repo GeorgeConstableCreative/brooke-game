@@ -13,11 +13,11 @@ public struct Touch: Equatable {
     public init(id: Int, x: Double, y: Double) { self.id = id; self.point = Point(x, y) }
 }
 
-public enum Edge: String, Codable, CaseIterable { case left, right, top, bottom }
+public enum PadEdge: String, Codable, CaseIterable { case left, right, top, bottom }
 
 public enum GestureEvent: Equatable {
     /// Finger moved along the left or right edge. Positive is up, 1.0 is the full trackpad height.
-    case slide(Edge, delta: Double)
+    case slide(PadEdge, delta: Double)
     /// One step along the bottom edge: -1 is back, +1 is forward.
     case skip(Int)
     /// Finger is over a top button, or has left the row (nil).
@@ -38,7 +38,7 @@ public struct EngineSettings: Equatable {
     /// Trackpad width divided by height, so distances are measured evenly in both directions.
     public var aspect = 1.6
     public var skipStep = 0.07
-    public var enabled: Set<Edge> = Set(Edge.allCases)
+    public var enabled: Set<PadEdge> = Set(PadEdge.allCases)
     public init() {}
 }
 
@@ -48,7 +48,7 @@ public final class GestureEngine {
     private enum State {
         case idle
         case pending(id: Int, start: Point, time: TimeInterval)
-        case sliding(id: Int, edge: Edge, last: Double)
+        case sliding(id: Int, edge: PadEdge, last: Double)
         case skipping(id: Int, anchor: Double)
         case buttons(id: Int, index: Int?)
         case drawing(id: Int, points: [Point])
@@ -67,7 +67,7 @@ public final class GestureEngine {
     public func reset() { state = .idle }
 
     /// The edge currently in use, for highlighting.
-    public var activeEdge: Edge? {
+    public var activeEdge: PadEdge? {
         switch state {
         case .sliding(_, let edge, _): return edge
         case .skipping: return .bottom
@@ -143,7 +143,7 @@ public final class GestureEngine {
 
     private func finish(_ touches: [Touch]) { state = touches.isEmpty ? .idle : .blocked }
 
-    private func inZone(_ edge: Edge, _ p: Point) -> Bool {
+    private func inZone(_ edge: PadEdge, _ p: Point) -> Bool {
         guard settings.enabled.contains(edge) else { return false }
         switch edge {
         case .left: return p.x <= settings.sideWidth
@@ -160,7 +160,7 @@ public final class GestureEngine {
 
         // Direction settles corners: vertical means a side edge, horizontal means top or bottom.
         if abs(dy) >= abs(dx) {
-            for edge in [Edge.left, .right] where inZone(edge, start) {
+            for edge in [PadEdge.left, .right] where inZone(edge, start) {
                 state = .sliding(id: id, edge: edge, last: now.y)
                 return []
             }

@@ -3,6 +3,9 @@ on:
   push:
     paths: ["edgewise/**", ".github/workflows/edgewise.yml"]
   workflow_dispatch:
+concurrency:
+  group: edgewise-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

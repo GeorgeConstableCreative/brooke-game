@@ -42,7 +42,7 @@ public enum SkipKeys: String, Codable, CaseIterable { case arrows, jAndL }
 public struct Config: Codable, Equatable {
     public var enabled = true
     public var holdKey = HoldKey.rightOption
-    public var edges: Set<Edge> = Set(Edge.allCases)
+    public var edges: Set<PadEdge> = Set(PadEdge.allCases)
     public var swapSides = false
     public var sensitivity = 1.2
     public var skipKeys = SkipKeys.arrows

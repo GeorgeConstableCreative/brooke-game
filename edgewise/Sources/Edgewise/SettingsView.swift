@@ -131,7 +131,7 @@ private struct EdgesSection: View {
         }
     }
 
-    private func toggle(_ edge: Edge, _ title: String) -> some View {
+    private func toggle(_ edge: PadEdge, _ title: String) -> some View {
         Toggle(title, isOn: Binding(
             get: { config.edges.contains(edge) },
             set: { if $0 { config.edges.insert(edge) } else { config.edges.remove(edge) } }))

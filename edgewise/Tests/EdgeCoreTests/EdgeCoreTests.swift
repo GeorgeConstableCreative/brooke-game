@@ -21,7 +21,7 @@ final class GestureEngineTests: XCTestCase {
         return e.update([Touch(id: 1, x: x, y: y)], time: 0) + e.update([], time: held)
     }
 
-    private func total(_ events: [GestureEvent], _ edge: Edge) -> Double {
+    private func total(_ events: [GestureEvent], _ edge: PadEdge) -> Double {
         events.reduce(0) { if case .slide(edge, let d) = $1 { return $0 + d } else { return $0 } }
     }
 

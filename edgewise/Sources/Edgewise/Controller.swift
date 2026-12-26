@@ -42,7 +42,7 @@ final class Controller {
     private var permissionTimer: Timer?
     private var showHUD: DispatchWorkItem?
     /// Leftover movement for outputs that can only be stepped with media keys.
-    private var carry: [Edge: Double] = [:]
+    private var carry: [PadEdge: Double] = [:]
 
     init(store: ConfigStore) {
         self.store = store
@@ -236,7 +236,7 @@ final class Controller {
         hud.model.brightness = next
     }
 
-    private func step(_ edge: Edge, _ amount: Double, up: MediaKey, down: MediaKey) {
+    private func step(_ edge: PadEdge, _ amount: Double, up: MediaKey, down: MediaKey) {
         var total = carry[edge, default: 0] + amount
         while abs(total) >= 1.0 / 16 {
             (total > 0 ? up : down).press()

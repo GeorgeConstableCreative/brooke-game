@@ -17,7 +17,7 @@ private struct IconView: View {
         .frame(width: 1024, height: 1024)
     }
 
-    private func bar(_ edge: Edge, _ w: CGFloat, _ h: CGFloat) -> some View {
+    private func bar(_ edge: PadEdge, _ w: CGFloat, _ h: CGFloat) -> some View {
         Capsule().fill(edge.tint).frame(width: w, height: h).shadow(color: edge.tint, radius: 28)
     }
 }
