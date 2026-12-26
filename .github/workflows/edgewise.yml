@@ -34,11 +34,3 @@ jobs:
         with: { name: Edgewise, path: edgewise/dist/Edgewise.zip }
       - uses: actions/upload-artifact@v4
         with: { name: preview, path: edgewise/dist/preview }
-      - name: Print previews
-        run: |
-          cd dist/preview
-          for f in *.png; do
-            sips -Z 640 -s format jpeg -s formatOptions 70 "$f" --out /tmp/p.jpg >/dev/null
-            echo "@@IMG ${f%.png}"; base64 -b 120 -i /tmp/p.jpg; echo "@@END"
-          done
-          echo "@@ZIP"; base64 -b 120 -i ../Edgewise.zip; echo "@@ZEND $(shasum -a 256 ../Edgewise.zip)"
