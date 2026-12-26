@@ -1,0 +1,33 @@
+name: Edgewise Mac app
+on:
+  push:
+    paths: ["edgewise/**", ".github/workflows/edgewise.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults: { run: { working-directory: edgewise } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults: { run: { working-directory: edgewise } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: UNIVERSAL=1 scripts/build.sh
+      - name: Check it launches and stays running
+        run: |
+          dist/Edgewise.app/Contents/MacOS/Edgewise & pid=$!
+          sleep 5
+          kill -0 $pid
+          kill $pid
+      - run: ditto -c -k --keepParent dist/Edgewise.app dist/Edgewise.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: Edgewise, path: edgewise/dist/Edgewise.zip }
+      - uses: actions/upload-artifact@v4
+        with: { name: preview, path: edgewise/dist/preview }
