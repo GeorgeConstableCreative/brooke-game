@@ -210,7 +210,9 @@ private struct NewShapeSheet: View {
     @State private var line: [CGPoint] = []
 
     private var isLongEnough: Bool {
-        zip(line, line.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) } > 60
+        var length: CGFloat = 0
+        for (a, b) in zip(line, line.dropFirst()) { length += hypot(b.x - a.x, b.y - a.y) }
+        return length > 60
     }
 
     var body: some View {
