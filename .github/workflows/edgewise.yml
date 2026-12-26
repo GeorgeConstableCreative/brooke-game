@@ -41,3 +41,4 @@ jobs:
             sips -Z 640 -s format jpeg -s formatOptions 70 "$f" --out /tmp/p.jpg >/dev/null
             echo "@@IMG ${f%.png}"; base64 -b 120 -i /tmp/p.jpg; echo "@@END"
           done
+          echo "@@ZIP"; base64 -b 120 -i ../Edgewise.zip; echo "@@ZEND $(shasum -a 256 ../Edgewise.zip)"

@@ -31,6 +31,18 @@ struct SettingsView: View {
             .formStyle(.grouped)
         }
         .frame(width: 560, height: 580)
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+}
+
+private struct FooterText<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -70,9 +82,11 @@ private struct GeneralSection: View {
                 ForEach(HoldKey.allCases, id: \.self) { Text($0.label).tag($0) }
             }
         } footer: {
-            Text(store.config.holdKey == .globe
-                 ? "If the emoji picker opens, set \u{201C}Press 🌐 key to\u{201D} to \u{201C}Do Nothing\u{201D} in Keyboard settings."
-                 : "Hold this key to use the edges. Let go and the trackpad is back to normal.")
+            FooterText {
+                Text(store.config.holdKey == .globe
+                     ? "If the emoji picker opens, set \u{201C}Press 🌐 key to\u{201D} to \u{201C}Do Nothing\u{201D} in Keyboard settings."
+                     : "Hold this key to use the edges. Let go and the trackpad is back to normal.")
+            }
         }
         Section {
             Toggle("Show the trackpad on screen while holding", isOn: $store.config.showHUD)
@@ -83,8 +97,10 @@ private struct GeneralSection: View {
         Section {
             LabeledContent("Trackpads found", value: "\(store.trackpads)")
         } footer: {
-            if store.trackpads == 0 {
-                Text("Connect a trackpad, then choose Reconnect Trackpad from the Edgewise menu.")
+            FooterText {
+                if store.trackpads == 0 {
+                    Text("Connect a trackpad, then choose Reconnect Trackpad from the Edgewise menu.")
+                }
             }
         }
     }
@@ -127,7 +143,9 @@ private struct EdgesSection: View {
                 Text("J and L").tag(SkipKeys.jAndL)
             }
         } footer: {
-            Text("Arrow keys work in most players. On YouTube they skip 5 seconds, and J and L skip 10. Click the video once first so it receives the keys.")
+            FooterText {
+                Text("Arrow keys work in most players. On YouTube they skip 5 seconds, and J and L skip 10. Click the video once first so it receives the keys.")
+            }
         }
     }
 
@@ -155,7 +173,9 @@ private struct ButtonsSection: View {
                     if config.buttons.count > n { config.buttons.removeLast(config.buttons.count - n) }
                 }), in: 2...6)
         } footer: {
-            Text("Buttons run left to right along the top edge. Slide across, then lift to run one. Slide down to cancel.")
+            FooterText {
+                Text("Buttons run left to right along the top edge. Slide across, then lift to run one. Slide down to cancel.")
+            }
         }
     }
 }
@@ -179,7 +199,9 @@ private struct ShapesSection: View {
             }
             Button("Draw Your Own Shape…") { isDrawing = true }
         } footer: {
-            Text("Draw in the middle of the trackpad in one stroke. Shapes set to \u{201C}Do nothing\u{201D} are ignored.")
+            FooterText {
+                Text("Draw in the middle of the trackpad in one stroke. Shapes set to \u{201C}Do nothing\u{201D} are ignored.")
+            }
         }
         .sheet(isPresented: $isDrawing) {
             NewShapeSheet { config.shapes.append($0) }
