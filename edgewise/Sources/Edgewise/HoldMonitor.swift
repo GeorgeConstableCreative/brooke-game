@@ -102,7 +102,9 @@ final class HoldMonitor {
 
     /// Catches a release that macOS never reported, so the pointer cannot stay frozen.
     func checkStillHeld() {
-        guard isDown, !CGEventSource.flagsState(.hidSystemState).contains(holdKey.generalFlag) else { return }
+        // Both must agree: sending a shortcut can briefly change one of them.
+        guard isDown, !CGEventSource.flagsState(.hidSystemState).contains(holdKey.generalFlag),
+              !CGEventSource.keyState(.hidSystemState, key: CGKeyCode(holdKey.keyCode)) else { return }
         isDown = false
         onRelease()
     }
