@@ -237,7 +237,7 @@ private struct NewShapeSheet: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Add Shape") {
-                    let points = line.map { Point($0.x / 240, 1 - $0.y / 240) }
+                    let points = line.map { Point(Double($0.x) / 240, 1 - Double($0.y) / 240) }
                     onSave(ShapeBinding(id: UUID().uuidString, name: name.isEmpty ? "My shape" : name, points: points, action: ActionSpec(.none)))
                     dismiss()
                 }
